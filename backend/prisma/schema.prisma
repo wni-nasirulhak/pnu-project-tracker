@@ -1,0 +1,142 @@
+// Student Project Tracker - data model
+// SQLite does not support native enums in Prisma, so status/role fields are
+// stored as String. Allowed values are documented inline and enforced in code
+// (see src/constants.js).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// role: "admin" | "advisor" | "student"
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("student")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  advisedProjects Project[]       @relation("AdvisorProjects")
+  memberships     ProjectMember[]
+  submissions     Submission[]
+  feedbacks       Feedback[]
+  notifications   Notification[]
+}
+
+model AcademicTerm {
+  id        Int       @id @default(autoincrement())
+  name      String // e.g. "1/2568"
+  startDate DateTime?
+  endDate   DateTime?
+  isActive  Boolean   @default(false)
+
+  projects Project[]
+}
+
+// A stage in the linear pipeline (e.g. Proposal, Literature Review, ...)
+model Stage {
+  id                  Int     @id @default(autoincrement())
+  name                String
+  description         String?
+  orderIndex          Int // 1-based position in the pipeline
+  defaultDurationDays Int     @default(14)
+
+  projectStages     ProjectStage[]
+  currentForProject Project[]      @relation("CurrentStage")
+}
+
+// overallStatus: "ACTIVE" | "COMPLETED" | "ON_HOLD"
+model Project {
+  id             Int      @id @default(autoincrement())
+  title          String
+  description    String?
+  type           String   @default("THESIS") // THESIS | COOP | SENIOR_PROJECT
+  termId         Int
+  advisorId      Int
+  currentStageId Int?
+  overallStatus  String   @default("ACTIVE")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  term         AcademicTerm    @relation(fields: [termId], references: [id])
+  advisor      User            @relation("AdvisorProjects", fields: [advisorId], references: [id])
+  currentStage Stage?          @relation("CurrentStage", fields: [currentStageId], references: [id])
+  members      ProjectMember[]
+  stages       ProjectStage[]
+}
+
+// Group membership. A single-student project is just a group of one.
+model ProjectMember {
+  id          Int      @id @default(autoincrement())
+  projectId   Int
+  studentId   Int
+  roleInGroup String   @default("member") // "leader" | "member"
+  createdAt   DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  student User    @relation(fields: [studentId], references: [id])
+
+  @@unique([projectId, studentId])
+}
+
+// The core table: state of each (project x stage) pair.
+// status: "NOT_STARTED" | "IN_PROGRESS" | "SUBMITTED" | "APPROVED" | "NEEDS_REVISION"
+model ProjectStage {
+  id          Int       @id @default(autoincrement())
+  projectId   Int
+  stageId     Int
+  status      String    @default("NOT_STARTED")
+  startedAt   DateTime?
+  submittedAt DateTime?
+  approvedAt  DateTime?
+  deadline    DateTime?
+
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stage       Stage        @relation(fields: [stageId], references: [id])
+  submissions Submission[]
+  feedbacks   Feedback[]
+
+  @@unique([projectId, stageId])
+}
+
+model Submission {
+  id             Int      @id @default(autoincrement())
+  projectStageId Int
+  submittedById  Int
+  note           String?
+  fileUrl        String?
+  createdAt      DateTime @default(now())
+
+  projectStage ProjectStage @relation(fields: [projectStageId], references: [id], onDelete: Cascade)
+  submittedBy  User         @relation(fields: [submittedById], references: [id])
+}
+
+// decision: "APPROVED" | "NEEDS_REVISION" | "COMMENT"
+model Feedback {
+  id             Int      @id @default(autoincrement())
+  projectStageId Int
+  authorId       Int
+  comment        String
+  decision       String   @default("COMMENT")
+  createdAt      DateTime @default(now())
+
+  projectStage ProjectStage @relation(fields: [projectStageId], references: [id], onDelete: Cascade)
+  author       User         @relation(fields: [authorId], references: [id])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  message   String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
