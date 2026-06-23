@@ -145,15 +145,17 @@ curl -X POST http://localhost:4000/api/project-stages/1/transition \
 
 ---
 
-## Assignments (ส่วนที่นักศึกษาต่อยอด)
+## สถานะ & Workshop (โหมดแข่งขัน)
 
-โครงหลักทำงานได้แล้ว แต่ละหัวข้อด้านล่าง = 1 feature branch:
+ระบบนี้ **สร้างเสร็จ ~95% และ deploy ได้** (Kanban, file upload, comment thread, notifications, progress
+timeline, reports, admin). ใช้สอน **workshop 2 ชม. แบบแข่งขัน**: ทุกกลุ่ม clone repo เดียวกัน →
+**Part A** เติม `TODO(G1..G6)` ให้ครบ scope (ด่านขั้นต่ำ) → **Part B** เพิ่ม feature เอง → อาจารย์ตัดสินกลุ่มที่ได้แต้มเยอะสุด
 
-1. **Kanban dashboard ของอาจารย์** — คอลัมน์ = stage, การ์ด = โปรเจค (ตอนนี้เป็นตารางเปล่าใน `AdvisorDashboard.jsx`)
-2. **ฟอร์มส่งงาน + อัปโหลดไฟล์** ของนักศึกษา (ตอนนี้ submission รับแค่ URL string — เพิ่ม multipart upload)
-3. **ระบบ feedback / comment ต่อ stage** — เธรดความเห็นเต็มรูปแบบ (โมเดล `Feedback` มีให้แล้ว)
-4. **ระบบ notification** — โมเดล `Notification` มีให้แล้ว เพิ่ม route + UI แจ้งเตือน
-5. **Progress timeline ของนักศึกษา** — แสดงว่าเหลือกี่ stage, deadline แต่ละขั้น (ใน `StudentHome.jsx`)
-6. **(ขั้นสูง) รายงาน/สถิติ + export**
+> 📚 **เอกสารการสอนทั้งหมด → [docs/teaching/](docs/teaching/)**
+> - [project-scope.md](docs/teaching/project-scope.md) — **โจทย์แข่ง** (scope ต้องครบ + extension menu)
+> - [workshop-plan.md](docs/teaching/workshop-plan.md) — แผน 2 ชม.
+> - [workshop-tasks.md](docs/teaching/workshop-tasks.md) — Part A: 6 จุดที่ต้องเติม
+> - [scoring-sheet.md](docs/teaching/scoring-sheet.md) — ให้คะแนน + จัดอันดับ
+> - [deploy.md](docs/teaching/deploy.md) — deploy + ส่งมอบ (VPS + Docker)
 
-ก่อน merge ต้องอธิบายได้ว่า AI suggest อะไร ตัวเองตัดสินใจอะไร ทำไม
+ค้น `TODO(G` ใน editor เพื่อดูช่องว่างทั้ง 6 จุด

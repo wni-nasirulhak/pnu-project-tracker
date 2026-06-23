@@ -1,0 +1,23 @@
+# Production deploy (single VPS). One service serves API + frontend on port 4000.
+#   1) cp backend/.env.production.example backend/.env.production  (set a real JWT_SECRET)
+#   2) docker compose -f docker-compose.prod.yml up -d --build
+#   3) seed demo data once:  docker compose -f docker-compose.prod.yml exec app npm run db:seed
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    env_file:
+      - ./backend/.env.production
+    volumes:
+      # SQLite db + uploaded files live on the host so they survive restarts.
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

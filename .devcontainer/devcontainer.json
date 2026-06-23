@@ -1,0 +1,15 @@
+{
+  "name": "Student Project Tracker",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:20",
+  "forwardPorts": [4000, 5173],
+  "portsAttributes": {
+    "4000": { "label": "API" },
+    "5173": { "label": "Web" }
+  },
+  "postCreateCommand": "cd backend && cp -n .env.example .env || true && npm install && npm run setup && cd ../frontend && npm install",
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  }
+}

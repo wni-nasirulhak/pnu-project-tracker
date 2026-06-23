@@ -1,0 +1,523 @@
+<title>Student Project Tracker — UI Blueprint</title>
+<style>
+  /* ============ Blueprint chrome tokens ============ */
+  :root {
+    --bp-ground: #e9edf3;
+    --bp-ink: #0f1830;
+    --bp-line: #c7d0dd;
+    --bp-text: #0f172a;
+    --bp-muted: #5b6678;
+    --accent: #2563eb;
+    --mono: "Cascadia Mono", "Cascadia Code", Consolas, "SFMono-Regular", ui-monospace, monospace;
+    --sans: "Leelawadee UI", "IBM Plex Sans Thai", Tahoma, system-ui, -apple-system, sans-serif;
+
+    /* group colors (labels only) */
+    --g1: #2563eb; --g2: #0d9488; --g3: #7c3aed;
+    --g4: #d97706; --g5: #e11d48; --g6: #059669; --gx: #64748b;
+
+    /* ---- app theme (transcribed from frontend/src/styles.css) ---- */
+    --bg: #f4f6f9; --surface: #ffffff; --surface-2: #f8fafc;
+    --border: #e3e6ea; --border-strong: #cbd2da;
+    --text: #0f172a; --text-muted: #64748b; --primary: #2563eb;
+    --st-ns-fg:#475569; --st-ns-bg:#f1f5f9; --st-ns-bd:#e2e8f0;
+    --st-ip-fg:#1d4ed8; --st-ip-bg:#eff6ff; --st-ip-bd:#bfdbfe;
+    --st-su-fg:#b45309; --st-su-bg:#fffbeb; --st-su-bd:#fde68a;
+    --st-ap-fg:#15803d; --st-ap-bg:#f0fdf4; --st-ap-bd:#bbf7d0;
+    --st-rv-fg:#b91c1c; --st-rv-bg:#fef2f2; --st-rv-bd:#fecaca;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .bp {
+    font-family: var(--sans);
+    background:
+      linear-gradient(var(--bp-line) 1px, transparent 1px) 0 0 / 100% 28px,
+      var(--bp-ground);
+    color: var(--bp-text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+
+  /* ============ Masthead ============ */
+  .mast {
+    background: var(--bp-ink);
+    color: #eef2fb;
+    padding: 34px clamp(16px, 4vw, 56px) 28px;
+  }
+  .mast-eyebrow {
+    font-family: var(--mono);
+    font-size: 12px; letter-spacing: 0.34em; text-transform: uppercase;
+    color: #8fa6d8; margin-bottom: 14px;
+  }
+  .mast h1 {
+    margin: 0; font-size: clamp(28px, 5vw, 46px); font-weight: 700;
+    letter-spacing: -0.02em; line-height: 1.05;
+  }
+  .mast h1 .thin { font-weight: 300; color: #aebbd6; }
+  .mast p { margin: 12px 0 0; max-width: 60ch; color: #b9c4dc; font-size: 15px; }
+
+  /* legend */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 26px;
+    margin-top: 26px; padding-top: 22px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .legend-block { display: flex; flex-direction: column; gap: 9px; }
+  .legend-cap {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.22em;
+    text-transform: uppercase; color: #7e93c4;
+  }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .gtag {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    padding: 3px 9px; border-radius: 5px; color: #fff; letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .g1{background:var(--g1)} .g2{background:var(--g2)} .g3{background:var(--g3)}
+  .g4{background:var(--g4)} .g5{background:var(--g5)} .g6{background:var(--g6)}
+  .gx{background:var(--gx)}
+
+  .skey { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #c3cde2; }
+  .sdot { width: 11px; height: 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); }
+
+  /* ============ Plate (one screen) ============ */
+  .stack { padding: clamp(20px, 4vw, 52px); display: flex; flex-direction: column; gap: 34px; max-width: 1180px; margin: 0 auto; }
+  .plate {
+    display: grid; grid-template-columns: 168px 1fr; gap: 26px;
+    background: #fff; border: 1px solid var(--bp-line); border-radius: 14px;
+    padding: 22px; box-shadow: 0 10px 30px rgba(15,23,42,0.06);
+  }
+  .rail { border-right: 1px dashed var(--bp-line); padding-right: 18px; }
+  .rail .num {
+    font-family: var(--mono); font-size: 34px; font-weight: 700;
+    color: var(--accent); line-height: 1; letter-spacing: -0.02em;
+  }
+  .rail .title { font-weight: 700; font-size: 15px; margin: 10px 0 4px; }
+  .rail .route {
+    font-family: var(--mono); font-size: 11.5px; color: var(--bp-muted);
+    word-break: break-all; margin-bottom: 12px;
+  }
+  .rail .who { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .rail .st {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: var(--bp-muted);
+  }
+  .rail .note { font-size: 12px; color: var(--bp-muted); margin-top: 12px; }
+
+  /* ============ Faux app window ============ */
+  .win {
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    background: var(--bg); box-shadow: 0 1px 2px rgba(15,23,42,0.06);
+    font-size: 13.5px; color: var(--text);
+  }
+  .win-bar {
+    display: flex; align-items: center; gap: 7px;
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 9px 14px;
+  }
+  .dot3 { width: 10px; height: 10px; border-radius: 999px; background: #e2e6ec; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 11px 16px; gap: 10px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
+  .brand-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--primary); }
+  .navlinks { display: flex; gap: 16px; font-size: 12.5px; color: var(--text-muted); }
+  .navlinks .on { color: var(--primary); font-weight: 600; position: relative; }
+  .tb-right { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted); }
+  .win-body { padding: 18px; }
+
+  /* app components (mini) */
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.06); }
+  .h { font-weight: 600; }
+  .muted { color: var(--text-muted); }
+  .sm { font-size: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px;
+    border-radius: 999px; font-size: 11.5px; font-weight: 500; border: 1px solid transparent;
+    background: var(--st-ip-bg); color: var(--st-ip-fg);
+  }
+  .btn { display:inline-flex; align-items:center; gap:6px; border:1px solid transparent; border-radius:6px; padding:7px 12px; font-size:12.5px; font-weight:500; background: var(--primary); color:#fff; font-family: inherit; }
+  .btn.ghost { background: transparent; color: var(--text); border-color: var(--border-strong); }
+  .btn.success { background: #16a34a; }
+  .btn.danger { background: #dc2626; }
+  .btn.sm { padding: 4px 9px; font-size: 11.5px; }
+  .inp { width:100%; padding:8px 10px; border:1px solid var(--border-strong); border-radius:6px; background:#fff; font-size:13px; color: var(--text-muted); }
+
+  /* status helpers */
+  [data-s="NOT_STARTED"],[data-s="ON_HOLD"]{background:var(--st-ns-bg);color:var(--st-ns-fg);border-color:var(--st-ns-bd)}
+  [data-s="IN_PROGRESS"],[data-s="ACTIVE"]{background:var(--st-ip-bg);color:var(--st-ip-fg);border-color:var(--st-ip-bd)}
+  [data-s="SUBMITTED"]{background:var(--st-su-bg);color:var(--st-su-fg);border-color:var(--st-su-bd)}
+  [data-s="APPROVED"],[data-s="COMPLETED"]{background:var(--st-ap-bg);color:var(--st-ap-fg);border-color:var(--st-ap-bd)}
+  [data-s="NEEDS_REVISION"]{background:var(--st-rv-bg);color:var(--st-rv-fg);border-color:var(--st-rv-bd)}
+  .sdot[data-s="NOT_STARTED"]{background:var(--st-ns-fg)}
+  .sdot[data-s="IN_PROGRESS"]{background:var(--st-ip-fg)}
+  .sdot[data-s="SUBMITTED"]{background:var(--st-su-fg)}
+  .sdot[data-s="APPROVED"]{background:var(--st-ap-fg)}
+  .sdot[data-s="NEEDS_REVISION"]{background:var(--st-rv-fg)}
+
+  /* timeline */
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl li { display: grid; grid-template-columns: 22px 1fr; gap: 11px; padding-bottom: 13px; position: relative; }
+  .tl li:not(:last-child)::before { content:""; position:absolute; left:10px; top:21px; bottom:-2px; width:2px; background: var(--border); }
+  .tldot { width:20px; height:20px; border-radius:999px; border:2px solid var(--border-strong); background:#fff; z-index:1; }
+  .tldot[data-s="IN_PROGRESS"]{border-color:var(--st-ip-fg)}
+  .tldot[data-s="APPROVED"]{background:var(--st-ap-fg);border-color:var(--st-ap-fg)}
+  .tldot[data-s="SUBMITTED"]{border-color:var(--st-su-fg)}
+  .prog { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .prog > i { display:block; height:100%; background:#16a34a; border-radius:999px; }
+
+  /* kanban */
+  .board { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+  .col { flex: 0 0 150px; background: var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px; }
+  .col-h { display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:600; margin-bottom:8px; }
+  .kcard { background:#fff; border:1px solid var(--border); border-radius:7px; padding:9px; box-shadow:0 1px 2px rgba(15,23,42,.06); font-size:11.5px; margin-bottom:7px; }
+  .col-count { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); background:#fff; border:1px solid var(--border); border-radius:999px; padding:0 6px; }
+
+  /* comment thread */
+  .cmt { border-left: 3px solid var(--border); padding: 4px 0 4px 12px; margin-bottom: 12px; }
+  .cmt.ap { border-color: var(--st-ap-fg); }
+  .cmt.rv { border-color: var(--st-rv-fg); }
+  .cmt .who2 { font-size: 12px; }
+  .cmt .who2 b { font-weight: 600; }
+  .cmt .meta { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); }
+
+  /* annotate sub-owner inside a screen */
+  .anno {
+    display:inline-flex; align-items:center; gap:6px;
+    font-family: var(--mono); font-size:10.5px; color: var(--bp-muted);
+    border:1px dashed var(--bp-line); border-radius:6px; padding:2px 7px; margin-bottom:9px;
+  }
+
+  /* stat cards / chart */
+  .stats { display:grid; grid-template-columns: repeat(4,1fr); gap:11px; margin-bottom:16px; }
+  .stat .n { font-family: var(--mono); font-size: 24px; font-weight: 700; color: var(--text); }
+  .stat .l { font-size: 11.5px; color: var(--text-muted); }
+  .bars { display:flex; align-items:flex-end; gap:10px; height:120px; padding-top:6px; }
+  .bar { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; justify-content:flex-end; height:100%; }
+  .bar > i { width:100%; max-width:34px; background: var(--primary); border-radius:6px 6px 0 0; display:block; }
+  .bar .bl { font-size:10px; color: var(--text-muted); text-align:center; line-height:1.2; }
+  .bar .bv { font-family: var(--mono); font-size: 11px; font-weight:600; }
+
+  .login-wrap { background:
+      radial-gradient(600px 280px at 50% -20%, var(--st-ip-bg), transparent 60%), var(--bg);
+      padding: 26px; display:flex; justify-content:center; }
+  .login-card { width:100%; max-width: 300px; }
+
+  .foot { text-align:center; color: var(--bp-muted); font-size: 12.5px; padding: 8px 0 44px; }
+  .foot code { font-family: var(--mono); }
+
+  a:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @media (max-width: 720px) {
+    .plate { grid-template-columns: 1fr; }
+    .rail { border-right: none; border-bottom: 1px dashed var(--bp-line); padding-right: 0; padding-bottom: 14px; }
+    .rail .num { font-size: 26px; }
+    .stats { grid-template-columns: repeat(2,1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="bp">
+
+  <!-- ============ MASTHEAD ============ -->
+  <header class="mast">
+    <div class="mast-eyebrow">Student Project Tracker · Build Manifest</div>
+    <h1>UI Blueprint<span class="thin"> — ทุกหน้าของระบบ &amp; ใครสร้าง</span></h1>
+    <p>ผังหน้าจอทั้งหมด 8 ชิ้น ใช้ธีมจริงของโปรเจค (สี/สถานะ/component ตรงกับ <code>styles.css</code>) — แต่ละชิ้นติดป้ายว่ากลุ่มไหนรับผิดชอบ ใช้แบ่งงานได้เลย</p>
+
+    <div class="legend">
+      <div class="legend-block">
+        <span class="legend-cap">กลุ่มรับผิดชอบ</span>
+        <div class="legend-row">
+          <span class="gtag g1">G1 Kanban</span>
+          <span class="gtag g2">G2 Upload</span>
+          <span class="gtag g3">G3 Feedback</span>
+          <span class="gtag g4">G4 Notify</span>
+          <span class="gtag g5">G5 Timeline</span>
+          <span class="gtag g6">G6 Reports</span>
+          <span class="gtag gx">infra / shared</span>
+        </div>
+      </div>
+      <div class="legend-block">
+        <span class="legend-cap">สถานะ Stage</span>
+        <div class="legend-row">
+          <span class="skey"><span class="sdot" data-s="NOT_STARTED"></span>ยังไม่เริ่ม</span>
+          <span class="skey"><span class="sdot" data-s="IN_PROGRESS"></span>กำลังทำ</span>
+          <span class="skey"><span class="sdot" data-s="SUBMITTED"></span>รอตรวจ</span>
+          <span class="skey"><span class="sdot" data-s="APPROVED"></span>ผ่าน</span>
+          <span class="skey"><span class="sdot" data-s="NEEDS_REVISION"></span>ตีกลับ</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="stack">
+
+    <!-- 01 LOGIN -->
+    <section class="plate">
+      <div class="rail">
+        <div class="num">01</div>
+        <div class="title">เข้าสู่ระบบ</div>
+        <div class="route">/login</div>
+        <div class="who"><span class="gtag gx">infra</span></div>
+        <div class="st"><span class="sdot" style="background:var(--st-ap-fg)"></span>มีแล้ว</div>
+        <div class="note">หน้าเดียวร่วมทุก role · login แล้วเด้งตาม role</div>
+      </div>
+      <div class="win">
+        <div class="win-bar"><span class="dot3"></span><span class="dot3"></span><span class="dot3"></span></div>
+        <div class="login-wrap">
+          <div class="card login-card">
+            <div class="h" style="font-size:16px;margin-bottom:2px;">Student Project Tracker</div>
+            <div class="muted sm" style="margin-bottom:12px;">เข้าสู่ระบบ</div>
+            <label class="sm" style="display:block;margin-bottom:8px;">อีเมล<div class="inp" style="margin-top:4px;">advisor@pnu.ac.th</div></label>
+            <label class="sm" style="display:block;margin-bottom:12px;">รหัสผ่าน<div class="inp" style="margin-top:4px;">••••••••••</div></label>
+            <button class="btn" style="width:100%;justify-content:center;">เข้าสู่ระบบ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 STUDENT HOME / TIMELINE -->
+    <section class="plate">
+      <div class="rail">
+        <div class="num">02</div>
+        <div class="title">โปรเจคของฉัน</div>
+        <div class="route">/student</div>
+        <div class="who"><span class="gtag g5">G5</span></div>
+        <div class="st"><span class="sdot" style="background:var(--st-su-fg)"></span>มีโครง ต้องต่อ</div>
+        <div class="note">timeline 7 ขั้น + progress bar + deadline</div>
+      </div>
+      <div class="win">
+        <div class="topbar">
+          <span class="brand"><span class="brand-dot"></span>Project Tracker · นักศึกษา</span>
+          <div class="navlinks"><span class="on">โปรเจคของฉัน</span></div>
+          <div class="tb-right">🔔 <span>นักศึกษา A</span></div>
+        </div>
+        <div class="win-body">
+          <div class="card">
+            <div class="between" style="margin-bottom:6px;">
+              <span class="h">ระบบติดตามความคืบหน้าโปรเจคนักศึกษา</span>
+              <span class="badge" data-s="ACTIVE">ACTIVE</span>
+            </div>
+            <div class="muted sm" style="margin-bottom:4px;">ความคืบหน้า 1 / 7 ขั้น · อ.สมชาย · 1/2568</div>
+            <div class="prog" style="margin-bottom:16px;"><i style="width:14%"></i></div>
+            <ul class="tl">
+              <li><span class="tldot" data-s="IN_PROGRESS"></span><div class="between"><span><b>เสนอหัวข้อ / Proposal</b></span><span class="badge" data-s="IN_PROGRESS">กำลังทำ</span></div><div class="muted sm">deadline 1 ก.ค. 2568</div></li>
+              <li><span class="tldot" data-s="NOT_STARTED"></span><div class="between"><span>ทบทวนวรรณกรรม</span><span class="badge" data-s="NOT_STARTED">ยังไม่เริ่ม</span></div></li>
+              <li><span class="tldot" data-s="NOT_STARTED"></span><div class="between"><span>วิเคราะห์และออกแบบระบบ</span><span class="badge" data-s="NOT_STARTED">ยังไม่เริ่ม</span></div></li>
+              <li><span class="tldot" data-s="NOT_STARTED"></span><div class="between"><span>พัฒนาระบบ</span><span class="badge" data-s="NOT_STARTED">ยังไม่เริ่ม</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 STUDENT STAGE DETAIL -->
+    <section class="plate">
+      <div class="rail">
+        <div class="num">03</div>
+        <div class="title">รายละเอียด Stage</div>
+        <div class="route">/student/stages/:id</div>
+        <div class="who"><span class="gtag g5">G5</span><span class="gtag g2">G2</span><span class="gtag g3">G3</span></div>
+        <div class="st"><span class="sdot" style="background:var(--st-rv-fg)"></span>ต้องสร้าง</div>
+        <div class="note">G5 ทำเปลือกหน้า · G2 ฟอร์มส่งงาน · G3 thread มาเสียบ</div>
+      </div>
+      <div class="win">
+        <div class="topbar">
+          <span class="brand"><span class="brand-dot"></span>Project Tracker · นักศึกษา</span>
+          <div class="tb-right">🔔 <span>นักศึกษา A</span></div>
+        </div>
+        <div class="win-body">
+          <div class="between" style="margin-bottom:12px;">
+            <span class="h" style="font-size:15px;">เสนอหัวข้อ / Proposal</span>
+            <span class="badge" data-s="NEEDS_REVISION">ตีกลับ</span>
+          </div>
+          <div class="card" style="margin-bottom:12px;">
+            <span class="anno">G2 · ฟอร์มส่งงาน + อัปโหลดไฟล์</span>
+            <div class="inp" style="margin-bottom:8px;">โน้ตถึงอาจารย์…</div>
+            <div class="row"><div class="inp" style="flex:1;color:var(--text-muted)">📎 เลือกไฟล์ (PDF / ZIP ≤ 10MB)</div><button class="btn">ส่งงาน</button></div>
+          </div>
+          <div class="card">
+            <span class="anno">G3 · ความเห็น / feedback</span>
+            <div class="cmt rv"><div class="who2"><b>อ.สมชาย</b> <span class="badge" data-s="NEEDS_REVISION">ตีกลับ</span></div><div class="sm">ขอบเขตกว้างไป ตัดให้แคบลง แล้วส่งใหม่</div><div class="meta">20 มิ.ย. 14:02</div></div>
+            <div class="cmt"><div class="who2"><b>นักศึกษา A</b></div><div class="sm">รับทราบ จะปรับขอบเขตให้เฉพาะเจาะจง</div><div class="meta">20 มิ.ย. 15:10</div></div>
+            <div class="row" style="margin-top:8px;"><div class="inp" style="flex:1;">เขียนความเห็น…</div><button class="btn ghost">ส่ง</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 NOTIFICATIONS -->
+    <section class="plate">
+      <div class="rail">
+        <div class="num">04</div>
+        <div class="title">การแจ้งเตือน</div>
+        <div class="route">bell · topbar</div>
+        <div class="who"><span class="gtag g4">G4</span></div>
+        <div class="st"><span class="sdot" style="background:var(--st-rv-fg)"></span>ต้องสร้าง</div>
+        <div class="note">bell + badge นับ + dropdown · ยิง event ตอนส่งงาน/ตรวจ</div>
+      </div>
+      <div class="win">
+        <div class="topbar">
+          <span class="brand"><span class="brand-dot"></span>Project Tracker · อาจารย์</span>
+          <div class="tb-right">
+            <span style="position:relative;">🔔 <span style="position:absolute;top:-7px;right:-9px;background:#dc2626;color:#fff;font-size:9px;border-radius:999px;padding:0 4px;font-family:var(--mono);">3</span></span>
+            <span>อ.สมชาย</span>
+          </div>
+        </div>
+        <div class="win-body" style="position:relative;min-height:150px;">
+          <div class="card" style="position:absolute;right:18px;top:6px;width:268px;padding:0;">
+            <div class="between" style="padding:10px 12px;border-bottom:1px solid var(--border);"><b class="sm">การแจ้งเตือน</b><span class="muted sm" style="color:var(--primary)">อ่านทั้งหมด</span></div>
+            <div style="padding:10px 12px;border-bottom:1px solid var(--border);background:var(--st-ip-bg)"><div class="sm"><b>นักศึกษา A</b> ส่งงาน “เสนอหัวข้อ” รอตรวจ</div><div class="meta" style="font-family:var(--mono);font-size:10px;color:var(--text-muted)">2 นาทีที่แล้ว</div></div>
+            <div style="padding:10px 12px;border-bottom:1px solid var(--border);"><div class="sm">นักศึกษา C แก้ไขงานตาม feedback แล้ว</div><div class="meta" style="font-family:var(--mono);font-size:10px;color:var(--text-muted)">1 ชม.ที่แล้ว</div></div>
+            <div style="padding:10px 12px;"><div class="sm">โปรเจค “คลังสินค้า” เลื่อนไป stage วิเคราะห์</div><div class="meta" style="font-family:var(--mono);font-size:10px;color:var(--text-muted)">เมื่อวาน</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 ADVISOR KANBAN -->
+    <section class="plate">
+      <div class="rail">
+        <div class="num">05</div>
+        <div class="title">ภาพรวม (Kanban)</div>
+        <div class="route">/advisor</div>
+        <div class="who"><span class="gtag g1">G1</span></div>
+        <div class="st"><span class="sdot" style="background:var(--st-su-fg)"></span>มีโครง (ตอนนี้เป็นตาราง)</div>
+        <div class="note">คอลัมน์ = 7 stage · การ์ด = โปรเจคใต้ stage ปัจจุบัน</div>
+      </div>
+      <div class="win">
+        <div class="topbar">
+          <span class="brand"><span class="brand-dot"></span>Project Tracker · อาจารย์</span>
+          <div class="navlinks"><span class="on">ภาพรวม</span><span>รายงาน</span></div>
+          <div class="tb-right">🔔 <span>อ.สมชาย</span></div>
+        </div>
+        <div class="win-body">
+          <div class="board">
+            <div class="col"><div class="col-h">เสนอหัวข้อ <span class="col-count">1</span></div><div class="kcard"><b>ระบบติดตามฯ</b><div class="muted" style="font-size:10.5px;">นศ. A, B</div><span class="badge sm" data-s="IN_PROGRESS" style="font-size:10px;padding:1px 7px;margin-top:5px;display:inline-flex;">กำลังทำ</span></div></div>
+            <div class="col"><div class="col-h">ทบทวนวรรณกรรม <span class="col-count">0</span></div></div>
+            <div class="col"><div class="col-h">วิเคราะห์ออกแบบ <span class="col-count">1</span></div><div class="kcard"><b>คลังสินค้า (เดี่ยว)</b><div class="muted" style="font-size:10.5px;">นศ. C</div><span class="badge sm" data-s="IN_PROGRESS" style="font-size:10px;padding:1px 7px;margin-top:5px;display:inline-flex;">กำลังทำ</span></div></div>
+            <div class="col"><div class="col-h">พัฒนาระบบ <span class="col-count">0</span></div></div>
+            <div class="col"><div class="col-h">ทดสอบ <span class="col-count">0</span></div></div>
+          </div>
+          <div class="muted sm" style="margin-top:10px;">← เลื่อนแนวนอนดูครบ 7 ขั้น</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 ADVISOR REVIEW -->
+    <section class="plate">
+      <div class="rail">
+        <div class="num">06</div>
+        <div class="title">ตรวจงาน / Stage</div>
+        <div class="route">/advisor/stages/:id</div>
+        <div class="who"><span class="gtag gx">shared</span><span class="gtag g3">G3</span></div>
+        <div class="st"><span class="sdot" style="background:var(--st-rv-fg)"></span>ต้องสร้าง</div>
+        <div class="note">ดูงานที่ส่ง → approve / ตีกลับ (API มีแล้ว) + thread</div>
+      </div>
+      <div class="win">
+        <div class="topbar">
+          <span class="brand"><span class="brand-dot"></span>Project Tracker · อาจารย์</span>
+          <div class="tb-right">🔔 <span>อ.สมชาย</span></div>
+        </div>
+        <div class="win-body">
+          <div class="between" style="margin-bottom:12px;">
+            <span class="h" style="font-size:15px;">เสนอหัวข้อ — ระบบติดตามฯ</span>
+            <span class="badge" data-s="SUBMITTED">รอตรวจ</span>
+          </div>
+          <div class="card" style="margin-bottom:12px;">
+            <div class="sm h" style="margin-bottom:6px;">งานที่ส่ง</div>
+            <div class="row between"><span class="sm">📄 proposal-v1.pdf · นักศึกษา A</span><span class="muted meta" style="font-family:var(--mono);font-size:10.5px;">วันนี้ 09:14</span></div>
+            <div class="row" style="margin-top:14px;gap:8px;">
+              <button class="btn success">✓ อนุมัติ (เลื่อนขั้น)</button>
+              <button class="btn danger">↩ ตีกลับแก้ไข</button>
+            </div>
+          </div>
+          <div class="card">
+            <span class="anno">G3 · ความเห็น</span>
+            <div class="inp" style="margin-bottom:8px;">เขียน feedback ก่อนตัดสิน…</div>
+            <div class="cmt"><div class="who2"><b>นักศึกษา A</b></div><div class="sm">ส่ง proposal ฉบับแรก รบกวนอาจารย์ดูขอบเขต</div><div class="meta">วันนี้ 09:14</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 REPORTS -->
+    <section class="plate">
+      <div class="rail">
+        <div class="num">07</div>
+        <div class="title">รายงาน / สถิติ</div>
+        <div class="route">/advisor/reports</div>
+        <div class="who"><span class="gtag g6">G6</span></div>
+        <div class="st"><span class="sdot" style="background:var(--st-rv-fg)"></span>ต้องสร้าง (ขั้นสูง)</div>
+        <div class="note">สถิติภาพรวม + กราฟ + export CSV · admin/advisor</div>
+      </div>
+      <div class="win">
+        <div class="topbar">
+          <span class="brand"><span class="brand-dot"></span>Project Tracker · อาจารย์</span>
+          <div class="navlinks"><span>ภาพรวม</span><span class="on">รายงาน</span></div>
+          <div class="tb-right">🔔 <span>อ.สมชาย</span></div>
+        </div>
+        <div class="win-body">
+          <div class="stats">
+            <div class="card stat"><div class="n">2</div><div class="l">โปรเจคทั้งหมด</div></div>
+            <div class="card stat"><div class="n" style="color:var(--st-ip-fg)">2</div><div class="l">กำลังดำเนินการ</div></div>
+            <div class="card stat"><div class="n" style="color:var(--st-rv-fg)">1</div><div class="l">เลยกำหนด</div></div>
+            <div class="card stat"><div class="n" style="color:var(--st-ap-fg)">0%</div><div class="l">เสร็จสมบูรณ์</div></div>
+          </div>
+          <div class="card">
+            <div class="between" style="margin-bottom:4px;"><b class="sm">จำนวนโปรเจคต่อ stage</b><button class="btn ghost sm">⬇ CSV</button></div>
+            <div class="bars">
+              <div class="bar"><span class="bv">1</span><i style="height:55%"></i><span class="bl">เสนอ<br>หัวข้อ</span></div>
+              <div class="bar"><span class="bv">0</span><i style="height:3%"></i><span class="bl">ทบทวน<br>วรรณ.</span></div>
+              <div class="bar"><span class="bv">1</span><i style="height:55%"></i><span class="bl">วิเคราะห์<br>ออกแบบ</span></div>
+              <div class="bar"><span class="bv">0</span><i style="height:3%"></i><span class="bl">พัฒนา</span></div>
+              <div class="bar"><span class="bv">0</span><i style="height:3%"></i><span class="bl">ทดสอบ</span></div>
+              <div class="bar"><span class="bv">0</span><i style="height:3%"></i><span class="bl">รายงาน</span></div>
+              <div class="bar"><span class="bv">0</span><i style="height:3%"></i><span class="bl">นำเสนอ</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 ADMIN -->
+    <section class="plate">
+      <div class="rail">
+        <div class="num">08</div>
+        <div class="title">จัดการระบบ</div>
+        <div class="route">/admin/*</div>
+        <div class="who"><span class="gtag gx">ยังไม่มอบหมาย</span></div>
+        <div class="st"><span class="sdot" style="background:var(--st-ns-fg)"></span>stretch / track ที่ 7</div>
+        <div class="note">จัดการผู้ใช้ · ภาคเรียน · stage template (ยังไม่อยู่ในสโคป)</div>
+      </div>
+      <div class="win" style="opacity:.72;">
+        <div class="topbar">
+          <span class="brand"><span class="brand-dot"></span>Project Tracker · admin</span>
+          <div class="navlinks"><span>ผู้ใช้</span><span>ภาคเรียน</span><span>Stage template</span></div>
+          <div class="tb-right">🔔 <span>Admin</span></div>
+        </div>
+        <div class="win-body">
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div class="between" style="padding:10px 14px;border-bottom:1px solid var(--border);"><b class="sm">ผู้ใช้</b><button class="btn sm">+ เพิ่มผู้ใช้</button></div>
+            <div class="between" style="padding:9px 14px;border-bottom:1px solid var(--border);"><span class="sm">อ.สมชาย · advisor@pnu.ac.th</span><span class="badge" data-s="ACTIVE">advisor</span></div>
+            <div class="between" style="padding:9px 14px;border-bottom:1px solid var(--border);"><span class="sm">นักศึกษา A · student1@pnu.ac.th</span><span class="badge" data-s="NOT_STARTED">student</span></div>
+            <div class="between" style="padding:9px 14px;"><span class="sm">Admin · admin@pnu.ac.th</span><span class="badge" data-s="COMPLETED">admin</span></div>
+          </div>
+          <div class="muted sm" style="margin-top:10px;">เส้นประ = ยังไม่อยู่ในงาน 6 กลุ่ม เพิ่มเป็น track ที่ 7 ได้</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="foot">
+      ธีมจริงดูได้ที่ <code>frontend/src/styles.css</code> · งานแต่ละกลุ่ม <code>docs/teaching/group-assignments.md</code> · ผังเมนู <code>docs/teaching/navigation-map.md</code><br>
+      <span style="font-size:11px;">mockup นี้ใช้ system font (Leelawadee UI) — แอปจริงใช้ IBM Plex Sans Thai</span>
+    </div>
+
+  </div>
+</div>

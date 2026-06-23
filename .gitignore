@@ -10,6 +10,12 @@ node_modules/
 dist/
 build/
 
+# Uploaded files (G2)
+backend/uploads/
+
+# Production data (SQLite volume + uploads on the host)
+data/
+
 # Prisma / SQLite database
 backend/prisma/dev.db
 backend/prisma/dev.db-journal

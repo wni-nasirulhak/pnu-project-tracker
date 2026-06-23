@@ -1,23 +1,8 @@
-import { Outlet } from "react-router-dom";
+import AppShell from "../../components/AppShell.jsx";
 
-import { useAuth } from "../../context/AuthContext.jsx";
+// Menu for the student area.
+const links = [{ to: "/student", label: "โปรเจคของฉัน", end: true }];
 
 export default function StudentLayout() {
-  const { user, logout } = useAuth();
-  return (
-    <div className="app-shell">
-      <header className="topbar">
-        <strong>Project Tracker · นักศึกษา</strong>
-        <div className="topbar-right">
-          <span className="muted">{user.name}</span>
-          <button className="ghost" onClick={logout}>
-            ออกจากระบบ
-          </button>
-        </div>
-      </header>
-      <main className="content">
-        <Outlet />
-      </main>
-    </div>
-  );
+  return <AppShell roleLabel="นักศึกษา" links={links} />;
 }

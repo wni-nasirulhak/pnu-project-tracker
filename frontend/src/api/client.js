@@ -11,7 +11,12 @@ export function setToken(token) {
 }
 
 export async function api(path, { method = "GET", body, auth = true } = {}) {
-  const headers = { "Content-Type": "application/json" };
+  // FormData (file uploads) must NOT set Content-Type — the browser adds the
+  // multipart boundary itself. JSON bodies get the usual header.
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+
+  const headers = {};
+  if (!isFormData) headers["Content-Type"] = "application/json";
   if (auth) {
     const token = getToken();
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -20,7 +25,7 @@ export async function api(path, { method = "GET", body, auth = true } = {}) {
   const res = await fetch(`/api${path}`, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
   });
 
   if (res.status === 204) return null;

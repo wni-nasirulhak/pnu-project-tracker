@@ -10,6 +10,8 @@ const projectInclude = {
   term: true,
   currentStage: true,
   members: { include: { student: { select: { id: true, name: true, email: true } } } },
+  // Per-stage rows (ordered) — lets the dashboard/timeline work from one call.
+  stages: { include: { stage: true }, orderBy: { stage: { orderIndex: "asc" } } },
 };
 
 // GET /api/projects  -> role-filtered list

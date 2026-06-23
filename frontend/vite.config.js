@@ -15,6 +15,11 @@ export default defineConfig({
         target: proxyTarget,
         changeOrigin: true,
       },
+      // uploaded files (G2) are served by the backend
+      "/uploads": {
+        target: proxyTarget,
+        changeOrigin: true,
+      },
     },
   },
 });
