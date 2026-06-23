@@ -46,6 +46,62 @@ pnu-project-tracker/
 
 ---
 
+## ติดตั้งเครื่องมือ (ครั้งแรกครั้งเดียว)
+
+> ไม่อยากลงอะไรเลย? ใช้ **GitHub Codespaces** แทน — เปิด repo บน github กด `Code ▸ Codespaces ▸ Create`
+> รอ provision อัตโนมัติ แล้วข้ามไปหัวข้อ "วิธีรัน" ได้เลย (ไม่ต้องลง Node/Git/VS Code)
+
+ต้องมี 3 อย่าง: **Node.js 18+**, **Git**, **VS Code**
+
+### Windows (เปิด PowerShell)
+
+ใช้ `winget` (มากับ Windows 10/11):
+
+```powershell
+winget install OpenJS.NodeJS.LTS
+winget install Git.Git
+winget install Microsoft.VisualStudioCode
+```
+
+> ติดตั้งเสร็จ **ปิด-เปิด PowerShell ใหม่** ก่อน (ให้ PATH อัปเดต)
+
+### macOS (เปิด Terminal)
+
+ติดตั้ง Homebrew ก่อน (ถ้ายังไม่มี) แล้วลงทั้ง 3:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+brew install node git
+brew install --cask visual-studio-code
+```
+
+### ตรวจว่าติดตั้งสำเร็จ
+
+```bash
+node -v      # ควรขึ้น v18 หรือ v20 ขึ้นไป
+npm -v
+git --version
+code -v      # เปิด VS Code: พิมพ์ code . ในโฟลเดอร์โปรเจค
+```
+
+### ดาวน์โหลดเอง (ถ้า winget/brew ใช้ไม่ได้)
+
+- Node.js (LTS): https://nodejs.org/en/download
+- Git: https://git-scm.com/downloads
+- VS Code: https://code.visualstudio.com/download
+
+> VS Code extension แนะนำ: **ESLint** (`dbaeumer.vscode-eslint`), **Prettier** (`esbenp.prettier-vscode`)
+
+### โหลดโปรเจค
+
+```bash
+git clone https://github.com/wni-nasirulhak/pnu-project-tracker
+cd pnu-project-tracker
+code .
+```
+
+---
+
 ## วิธีรัน (Local — แนะนำสำหรับ dev)
 
 ต้องมี Node.js 18+
